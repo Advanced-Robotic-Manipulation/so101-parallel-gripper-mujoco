@@ -49,8 +49,8 @@ SO101_STEP = {
     "upper_arm_so101_v1": "Upper_arm_SO101", "waveshare_mounting_plate_so101_v2": "WaveShare_Mounting_Plate_SO101",
     "wrist_roll_pitch_so101_v2": "Wrist_Roll_Pitch_SO101", "sts3215_03a_v1": "STS3215_03a", "sts3215_03a_no_horn_v1": "STS3215_03a",
 }
-COL = {"pla": (1, 0.82, 0.12), "servo": (0.1, 0.1, 0.1), "finger": (0.18, 0.18, 0.18), "alu": (0.78, 0.79, 0.8),
-       "steel": (0.6, 0.6, 0.62), "pcb": (0.05, 0.35, 0.12), "horn": (0.85, 0.85, 0.85)}
+COL = {"pla": (0.06, 0.06, 0.06), "servo": (0.025, 0.025, 0.025), "finger": (0.06, 0.06, 0.06),
+       "alu": (0.78, 0.79, 0.8), "steel": (0.6, 0.6, 0.62), "pcb": (0.05, 0.35, 0.12), "horn": (0.04, 0.04, 0.04)}
 
 
 def trsf(R, t_mm):

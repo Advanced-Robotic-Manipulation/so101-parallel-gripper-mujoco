@@ -165,7 +165,7 @@ Every link's mass, centre of mass and inertia tensor is integrated from the CAD 
 
 | Part class | Assumption |
 |---|---|
-| All 3D-printed parts (arm, gripper frame, camera holder and spacer, gear, custom fingers) | PLA, **25 % infill**, 0.8 mm solid skin (2 perimeters at 0.4 mm), ρ = 1240 kg/m³ |
+| All 3D-printed parts (arm, gripper frame, camera holder and spacer, gear, custom fingers) | **black Bambu PLA Basic**, **25 % infill**, 0.8 mm solid skin (2 perimeters at 0.4 mm), ρ = 1240 kg/m³ (Bambu datasheet, ISO 1183) |
 | Feetech STS3215 servos (6) | **55 g** each (datasheet) |
 | IMX335 5 MP camera board with M12 lens, no cable | **15 g** (estimate: no datasheet net weight exists for the 32×32 board; 12–20 g is the plausible range) |
 | The two metal parts: guide rods Ø6 × 125 mm | aluminium 6061 tube 6 × 1 mm, per Robonine's spec (5.3 g each). For solid steel rods set `ROD_DENSITY`/`ROD_ID` in `build_model.py` |
