@@ -1,0 +1,35 @@
+{
+  "nbody": 11,
+  "njnt": 8,
+  "nu": 6,
+  "ngeom": 99,
+  "neq": 2,
+  "finger_travel_m": 0.03767184,
+  "max_opening_m": 0.07534368,
+  "servo_range_rad": 5.2322,
+  "pinion_pitch_radius_m": 0.0072,
+  "body_mass_kg": {
+    "base": 0.153764,
+    "shoulder": 0.101461,
+    "upper_arm": 0.112165,
+    "lower_arm": 0.112575,
+    "wrist": 0.0784271,
+    "gripper": 0.0,
+    "parallel_gripper": 0.122198,
+    "drive_gear": 0.00338686,
+    "left_finger": 0.0160227,
+    "right_finger": 0.0160227
+  },
+  "moving_mass_kg": 0.56225836,
+  "gripper_assembly_mass_kg": 0.15763026,
+  "materials": {
+    "PLA_density": 1240.0,
+    "infill": 0.25,
+    "shell_m": 0.0008,
+    "STS3215_kg": 0.055,
+    "camera_kg": 0.015,
+    "rod_density": 2700.0,
+    "rod_od": 0.006,
+    "rod_id": 0.004
+  }
+}
