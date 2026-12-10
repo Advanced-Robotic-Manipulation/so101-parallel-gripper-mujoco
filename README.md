@@ -5,6 +5,16 @@ A simulation-ready MuJoCo model of the **LeRobot SO-101 arm** fitted with the
 our **custom fingers**, and the **IMX335 5 MP USB wrist camera on its holder**. It is built directly from
 the manufacturers' CAD, and every inertia is computed from the geometry and the real materials.
 
+It also includes:
+* **Keyboard teleoperation of the TCP**: every joint follows through smooth, jump-free IK
+  ([docs/TELEOP.md](docs/TELEOP.md)).
+* **Real-arm teleoperation**: the simulated arm mirrors a real LeRobot SO-101 plugged into the computer
+  ([docs/TELEOP.md](docs/TELEOP.md#method-2-mirroring-a-real-lerobot-so-101)).
+* **Data collection** of joint actions, joint states and RGB frames, at any resolution and frame rate, as
+  **LeRobot** datasets or **ROS 2** bags. Episodes can come from a scripted expert, keyboard teleop or a real
+  arm ([docs/DATA_COLLECTION.md](docs/DATA_COLLECTION.md)).
+* **Linux deployment guide**: [docs/SETUP_LINUX.md](docs/SETUP_LINUX.md).
+
 This is the manipulator we used in **HapticVLA** (IROS 2026): the right arm of the **Crab** bimanual
 platform. See [**Advanced-Robotic-Manipulation/crab**](https://github.com/Advanced-Robotic-Manipulation/crab)
 for the paper code, robot drivers and datasets, and the
@@ -33,12 +43,15 @@ for the paper code, robot drivers and datasets, and the
 ## Quick start
 
 ```bash
-pip install -r requirements.txt
+pip install -e ".[ros2,test]"     # add ",lerobot" for LeRobot datasets / real-arm teleop (setup: docs/SETUP_LINUX.md)
 
-python scripts/view.py            # interactive viewer; Control panel = actuator sliders
-python scripts/view.py --pick     # with a cube, a cylinder and a ball
+python scripts/teleop.py          # keyboard TCP teleoperation (keys: docs/TELEOP.md)
+python scripts/collect_data.py --format lerobot --out ~/datasets/so101_demo --episodes 10   # scripted demos
+python scripts/view.py            # plain MuJoCo viewer; Control panel = actuator sliders
 python scripts/demo_pick.py       # scripted pick and place, live
-python scripts/verify_model.py    # 30 automated checks (writes docs/verification.md)
+python -m pytest -q               # test suite
+python scripts/verify_model.py    # 30 model checks       (docs/verification.md)
+python scripts/eval_teleop.py     # 24 teleop checks      (docs/teleop_eval.md)
 ```
 
 Or, without the helper scripts: `python -m mujoco.viewer --mjcf=mujoco/scene.xml`.
@@ -79,9 +92,21 @@ scripts/
   build_model.py               regenerates the MJCF, meshes, collision pieces and docs/materials.md from cad/
   verify_model.py              automated verification (kinematics, collisions, actuation, grasping)
   export_cad_assembly.py       writes cad/assembly/* in the pose of a keyframe
-  demo_pick.py, view.py, render_images.py, so101_utils.py (IK, min-jerk profiles, keyframe reset)
+  teleop.py                    keyboard or real-arm teleoperation, optional recording
+  collect_data.py              automatic (scripted) data collection
+  check_dataset.py             validate / summarise a recorded LeRobot or ROS 2 dataset
+  eval_teleop.py               teleoperation smoothness / accuracy evaluation
+  demo_pick.py, view.py, render_images.py
+so101_sim/                     Python package
+  teleop.py                    smooth TCP controller (resolved-rate IK, soft limits)
+  app.py                       teleop window (GLFW): keyboard / real-arm input, HUD, recording keys
+  real_arm.py                  LeRobot SO-101 reader, real->sim mapping, smoothing
+  recording/                   cameras + resolution presets, LeRobot writer, ROS 2 bag writer
+  scripted.py, scene.py, utils.py  scripted expert, scene randomisation, IK / helpers
+tests/                         pytest suite (model, teleop, recording, GUI)
 docs/
-  verification.md, materials.md, images/
+  TELEOP.md, DATA_COLLECTION.md, SETUP_LINUX.md
+  verification.md, teleop_eval.md, materials.md, images/
 ```
 
 ## Model reference
@@ -124,7 +149,8 @@ change `CAM_FOCAL` in `scripts/build_model.py`.
   SO-101 site (x = approach direction, z = towards the camera). `left_pad` / `right_pad` mark the pad
   surfaces.
 - **Sensors:** `left_pad_force` and `right_pad_force` are `touch` sensors over the fingertip pads.
-- **Keyframes:** `home` (arm at zero, gripper open), `closed`, and `ready` (gripper pointing down).
+- **Keyframes:** `home` (arm at zero, gripper open), `closed`, `ready` (gripper pointing down), and `teleop`
+  (central start pose for teleoperation and data collection: TCP at (0.24, 0, 0.10) m, pitched 60°).
 
 **Physics options:** `timestep = 2 ms`, `implicitfast` integrator, elliptic friction cones,
 `impratio = 10`. Collision geometry is CoACD convex decomposition of the frame, holder and finger bodies,
@@ -166,6 +192,15 @@ MuJoCo 3.3.7 and 4.1.0 ([full report](docs/verification.md)). Highlights:
 
 <p align="center"><img src="docs/images/verify_tracking.png" width="80%" alt="Per-joint tracking"></p>
 
+`python scripts/eval_teleop.py` runs 24 teleoperation checks ([report](docs/teleop_eval.md)):
+* straight keyboard moves deviate less than 0.01 mm from the line, with 0.000° pitch drift;
+* the arm stops smoothly at every joint limit, at the floor and at full extension, and reverses within 0.3 s;
+* 120 s of random key mashing produces no jumps;
+* a teleoperated pick succeeds;
+* real-arm mirroring has about 55 ms latency and 0.2° error beyond it.
+
+`python -m pytest` also writes and reads back LeRobot (with LeRobot 0.4.3 itself) and ROS 2 datasets.
+
 **Behaviour to be aware of**
 - **Step commands overshoot.** A 0.3 rad step overshoots by 17–40 % and settles in < 0.35 s. This is
   inherited from the official SO-101 STS3215 actuator parameters: the unmodified official model shows
@@ -200,7 +235,7 @@ MuJoCo 3.3.7 and 4.1.0 ([full report](docs/verification.md)). Highlights:
 To regenerate everything after changing CAD or parameters:
 
 ```bash
-pip install -r requirements-build.txt
+pip install -e ".[build]"
 python scripts/build_model.py            # ~1 min (CoACD); --skip-collision reuses collision pieces
 python scripts/verify_model.py
 python scripts/export_cad_assembly.py    # STEP + GLB of the full robot
@@ -209,11 +244,12 @@ python scripts/render_images.py && python scripts/demo_pick.py --record docs/ima
 
 ## Compatibility
 
-- **MuJoCo ≥ 3.3** for all scenes and scripts (tested with 3.3.7 and 4.1.0).
+- **Python ≥ 3.10**, **MuJoCo ≥ 3.3** for all scenes and scripts (tested: Python 3.10 + MuJoCo 3.17,
+  Python 3.12 + MuJoCo 3.3.7 + LeRobot 0.4.3, Python 3.12 + MuJoCo 4.1).
 - `so101_parallel_gripper.xml` and `scene.xml` on their own also load in 3.1.6 and 3.2.7. Those versions
   reject the robot keyframes in scenes that add free bodies.
 - MuJoCo 3.3 and 4.x fill free-body poses differently when resetting to these keyframes. Use
-  `so101_utils.reset_to_keyframe()` to get the same behaviour on both.
+  `so101_sim.utils.reset_to_keyframe()` to get the same behaviour on both.
 
 ## Citation
 
@@ -231,6 +267,9 @@ If you use this model, please cite HapticVLA:
 ```
 
 ## Credits and licences
+
+Original work in this repository is licensed under the **Apache License 2.0** ([`LICENSE`](LICENSE)). That covers
+the model integration, the custom fingers, the `so101_sim` package, the scripts and the documentation.
 
 The SO-101 arm (meshes, STEP, reference MJCF, actuator parameters) is by
 [TheRobotStudio](https://github.com/TheRobotStudio/SO-ARM100) (Apache-2.0). The parallel gripper,

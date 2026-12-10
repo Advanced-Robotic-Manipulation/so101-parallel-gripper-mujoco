@@ -6,7 +6,11 @@ import mujoco
 import numpy as np
 import imageio.v3 as iio
 
-from so101_utils import reset_to_keyframe, PICK_XML, ROOT, SCENE_XML
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # run without installing the package
+from so101_sim.utils import reset_to_keyframe, PICK_XML, ROOT, SCENE_XML
 
 OUT = ROOT / "docs" / "images"
 

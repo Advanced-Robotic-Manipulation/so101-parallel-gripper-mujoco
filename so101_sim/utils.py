@@ -1,4 +1,4 @@
-"""Small helpers shared by the verification / demo scripts (no dependencies beyond mujoco + numpy)."""
+"""Model paths, joint bookkeeping, keyframe reset, min-jerk profiles and a damped least-squares IK."""
 from __future__ import annotations
 
 from pathlib import Path

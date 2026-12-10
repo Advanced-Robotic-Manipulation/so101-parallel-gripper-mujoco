@@ -1,9 +1,0 @@
-# Additionally needed to regenerate the model from CAD (scripts/build_model.py)
-# and to export the STEP/GLB assembly (scripts/export_cad_assembly.py).
--r requirements.txt
-cadquery-ocp>=7.7   # OpenCascade bindings (STEP I/O); tested with 8.0.1
-trimesh>=4.0
-scipy
-shapely             # mesh slicing with caps
-mapbox_earcut       # cap triangulation
-coacd               # convex decomposition of collision meshes

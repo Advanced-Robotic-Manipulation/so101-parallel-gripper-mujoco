@@ -21,7 +21,7 @@
   <worldbody>
     <light pos="0 0 1.5" dir="0 0 -1" directional="true"/>
     <light pos="0.6 -0.6 1.0" dir="-0.5 0.5 -1" diffuse="0.4 0.4 0.4" castshadow="false"/>
-    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane" solref="0.005 1" solimp="0.95 0.99 0.001"/>
     <camera name="overview" pos="0.62 -0.52 0.42" xyaxes="0.64 0.77 0 -0.33 0.27 0.9" fovy="45"/>
   </worldbody>
 </mujoco>

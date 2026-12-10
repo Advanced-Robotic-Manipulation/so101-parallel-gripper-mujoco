@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "so101-sim"
+version = "0.2.0"
+description = "MuJoCo model of the SO-101 arm with the Robonine parallel gripper and IMX335 wrist camera: keyboard / real-arm teleoperation and dataset recording (LeRobot, ROS 2)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Advanced Robotic Manipulation team" }]
+dependencies = [
+    "mujoco>=3.3",
+    "numpy",
+    "glfw",            # teleop window
+    "matplotlib",      # evaluation plots
+    "imageio[ffmpeg]", # demo videos
+    "pillow",
+]
+
+[project.optional-dependencies]
+ros2 = ["rosbags>=0.10"]                 # ROS 2 bags without a ROS installation
+lerobot = ["lerobot==0.4.3"]             # same LeRobot version as the HapticVLA/Crab fork (dataset format v3.0)
+build = ["cadquery-ocp>=7.7", "trimesh>=4.0", "scipy", "shapely", "mapbox_earcut", "coacd"]
+test = ["pytest"]
+
+[project.urls]
+Repository = "https://github.com/Advanced-Robotic-Manipulation/so101-parallel-gripper-mujoco"
+HapticVLA = "https://github.com/Advanced-Robotic-Manipulation/crab"
+
+[tool.setuptools]
+packages = ["so101_sim", "so101_sim.recording"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

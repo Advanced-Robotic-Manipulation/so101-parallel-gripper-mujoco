@@ -14,7 +14,11 @@ import argparse
 import mujoco
 import mujoco.viewer
 
-from so101_utils import reset_to_keyframe, PICK_XML, SCENE_XML
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # run without installing the package
+from so101_sim.utils import reset_to_keyframe, PICK_XML, SCENE_XML
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--pick", action="store_true")

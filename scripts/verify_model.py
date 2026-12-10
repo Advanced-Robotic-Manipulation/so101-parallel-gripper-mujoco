@@ -18,7 +18,10 @@ import time
 import mujoco
 import numpy as np
 
-from so101_utils import (reset_to_keyframe, ACTUATORS, ARM_JOINTS, PICK_XML, PINION_R, ROBOT_XML, ROOT, SCENE_XML,
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # run without installing the package
+from so101_sim.utils import (reset_to_keyframe, ACTUATORS, ARM_JOINTS, PICK_XML, PINION_R, ROBOT_XML, ROOT, SCENE_XML,
                          gripper_opening, ik_site, min_jerk, qadr)
 
 RESULTS: list[tuple[str, bool, str, str]] = []

@@ -9,7 +9,7 @@ Regenerates (never edit these by hand, edit this script and re-run it):
   docs/materials.md, mujoco/model_info.json  mass budget / material report
 
 Usage:  python scripts/build_model.py [--skip-collision]
-Requires: mujoco trimesh numpy scipy cadquery-ocp coacd   (see requirements.txt)
+Requires: pip install -e ".[build]"   (mujoco trimesh numpy scipy cadquery-ocp coacd shapely mapbox_earcut)
 """
 from __future__ import annotations
 
@@ -551,7 +551,9 @@ def main():
     kf = ET.Element("keyframe")
     th = theta_max
     for name, arm, frac in (("home", [0, 0, 0, 0, 0], 1.0), ("closed", [0, 0, 0, 0, 0], 0.0),
-                            ("ready", [0, -0.3, 0.3, 1.4, 0], 1.0)):
+                            ("ready", [0, -0.3, 0.3, 1.4, 0], 1.0),
+                            # teleop start: TCP (0.24, 0, 0.10) m, pitched 60 deg, >= 0.39 rad from every pitch-joint limit
+                            ("teleop", [0, -0.687, 0.467, 1.267, 0], 1.0)):
         q = arm + [frac * th, frac * travel, frac * travel]
         ET.SubElement(kf, "key", {"name": name, "qpos": fmt(q), "ctrl": fmt(arm + [frac * th])})
     root.append(kf)

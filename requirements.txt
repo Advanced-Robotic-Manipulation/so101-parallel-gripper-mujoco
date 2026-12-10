@@ -1,7 +1,0 @@
-# Use the model, run the viewer, the demo and the verification suite.
-# Tested with mujoco 3.3.7 and 4.1.0 (the robot + scene.xml alone also load in 3.1.6 / 3.2.7).
-mujoco>=3.3
-numpy
-matplotlib       # verification plots
-imageio[ffmpeg]  # demo recording
-pillow           # demo GIF encoding
